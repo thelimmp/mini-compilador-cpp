@@ -1,0 +1,17 @@
+# Compiled binaries
+*.exe
+*.out
+*.app
+*.o
+*.obj
+minic
+test_compiler
+fib_gen
+fib_gen.cpp
+*_out.txt
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

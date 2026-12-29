@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build compiler and unit tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude \
+            src/lexer.cpp src/ast.cpp src/parser.cpp src/semantic.cpp \
+            src/optimizer.cpp src/interpreter.cpp src/codegen.cpp src/main.cpp \
+            -o minic
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iinclude \
+            src/lexer.cpp src/ast.cpp src/parser.cpp src/semantic.cpp \
+            src/optimizer.cpp src/interpreter.cpp src/codegen.cpp tests/test_compiler.cpp \
+            -o test_compiler
+
+      - name: Run unit tests
+        run: ./test_compiler
+
+      - name: Run example programs
+        run: |
+          ./minic examples/calculadora_decimales.mc
+          ./minic examples/fibonacci.mc
+          ./minic examples/primos_y_factorial.mc
+          ./minic examples/optimizacion_demo.mc --opt-stats
+
+      - name: Verify C++17 transpilation equivalence (end-to-end)
+        run: |
+          ./minic examples/fibonacci.mc > interp_out.txt
+          ./minic examples/fibonacci.mc --emit-cpp -o fib_gen.cpp
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 fib_gen.cpp -o fib_gen
+          ./fib_gen > cpp_out.txt
+          diff -u interp_out.txt cpp_out.txt
